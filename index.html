@@ -225,7 +225,7 @@
 
     let state = loadState();
     let currentTab = 'home';
-    let todayIntent = INTENTIONS[0];
+    let todayIntent = '';
     let situationQuery = '';
     let jewelryFilter = '';
     let stoneFilter = '';
@@ -283,11 +283,16 @@
 
     function renderHomeMatches() {
       const sq = situationQuery.trim().toLowerCase();
-      const matchedJewelry = state.jewelry
-        .filter(j => !sq || (j.whenToWear || '').toLowerCase().includes(sq))
-        .sort((a, b) => (b.type === 'Bransoletka' ? 1 : 0) - (a.type === 'Bransoletka' ? 1 : 0));
       const label = document.getElementById('homeJewelryLabel');
       const list = document.getElementById('homeJewelryList');
+      if (!sq) {
+        if (label) label.textContent = 'Dopasowana biżuteria:';
+        if (list) list.innerHTML = '<div class="muted">Wpisz sytuację powyżej, aby zobaczyć dopasowaną biżuterię.</div>';
+        return;
+      }
+      const matchedJewelry = state.jewelry
+        .filter(j => (j.whenToWear || '').toLowerCase().includes(sq))
+        .sort((a, b) => (b.type === 'Bransoletka' ? 1 : 0) - (a.type === 'Bransoletka' ? 1 : 0));
       if (label) label.textContent = `Dopasowana biżuteria (${matchedJewelry.length}):`;
       if (list) {
         list.innerHTML = matchedJewelry.length ? matchedJewelry.map(j => `
@@ -362,7 +367,7 @@
     function render() {
       const app = document.getElementById('app');
       if (currentTab === 'home') {
-        const matchedStones = state.stones.filter(s => (s.intentions || []).includes(todayIntent));
+        const matchedStones = todayIntent ? state.stones.filter(s => (s.intentions || []).includes(todayIntent)) : [];
         const moon = moonPhaseInfo();
 
         app.innerHTML = `
@@ -370,20 +375,23 @@
             <h2>Czego dzisiaj potrzebujesz?</h2>
             <label for="todayIntentSelect" class="muted" style="display:block;margin-bottom:6px;">Intencja dla kamienia (A–Z)</label>
             <select id="todayIntentSelect">
+              <option value="" ${!todayIntent ? 'selected' : ''}>— Wybierz intencję —</option>
               ${INTENTIONS.map(i => `<option value="${escapeAttr(i)}" ${i === todayIntent ? 'selected' : ''}>${escapeHtml(i)}</option>`).join('')}
             </select>
 
-            <div class="muted" style="margin-bottom:6px;">Dopasowany kamień (${matchedStones.length}):</div>
+            <div class="muted" style="margin-bottom:6px;">${todayIntent ? `Dopasowany kamień (${matchedStones.length}):` : 'Dopasowany kamień:'}</div>
             <div class="list" style="margin-bottom:14px;">
-              ${matchedStones.length ? matchedStones.map(s => `
-                <div class="item">
-                  <div>
-                    <strong>${escapeHtml(s.name)}</strong>
-                    <div class="muted">${escapeHtml(s.color)}</div>
+              ${!todayIntent
+                ? '<div class="muted">Wybierz intencję powyżej, aby zobaczyć dopasowany kamień.</div>'
+                : (matchedStones.length ? matchedStones.map(s => `
+                  <div class="item">
+                    <div>
+                      <strong>${escapeHtml(s.name)}</strong>
+                      <div class="muted">${escapeHtml(s.color)}</div>
+                    </div>
+                    <span class="badge">Kamień</span>
                   </div>
-                  <span class="badge">Kamień</span>
-                </div>
-              `).join('') : '<div class="muted">Brak kamienia przypisanego do tej intencji.</div>'}
+                `).join('') : '<div class="muted">Brak kamienia przypisanego do tej intencji.</div>')}
             </div>
 
             <label for="situationSearch" class="muted" style="display:block;margin-bottom:6px;">Jaka sytuacja Cię czeka? (szukaj po „Kiedy najlepiej założyć”)</label>
