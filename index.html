@@ -82,6 +82,7 @@
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: 12px; background: var(--gold-soft); color: var(--navy); font-weight: 600;
     }
+    .card-navy .badge { background: rgba(212, 175, 90, 0.24); color: #f7e3a8; }
     .btn {
       border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; cursor: pointer;
       background: var(--navy); color: var(--gold); border: 1px solid rgba(212,175,90,0.45);
@@ -91,6 +92,10 @@
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: #fff; font: inherit; margin-bottom: 10px;
+    }
+    .card-navy select {
+      background: var(--navy-2); color: #fff; border-color: rgba(212, 175, 90, 0.65);
+      margin-bottom: 12px;
     }
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(11,25,48,0.45); display: none; z-index: 40;
@@ -171,6 +176,7 @@
 
   <script>
     const STORAGE_KEY = 'stonfy_data_v4';
+    const collator = new Intl.Collator('pl', { sensitivity: 'base' });
     const INTENTIONS = [
       'Przebaczenie', 'Czuleść', 'Obfitość', 'Uziemienie', 'Spokój', 'Intuicja',
       'Prawda', 'Rytm', 'Klarowność', 'Harmonia', 'Odwaga', 'Transformacja',
@@ -178,7 +184,7 @@
       'Ochrona', 'Skupienie', 'Wytrzymałość', 'Radość', 'Wyobraźnia', 'Cisza',
       'Przemiana', 'Empatia', 'Dystans', 'Jasność', 'Porządek', 'Oczyszczanie',
       'Przebudzenie', 'Impuls'
-    ];
+    ].sort((a, b) => collator.compare(a, b));
 
     const DEFAULT_DATA = {
       stones: [
@@ -277,17 +283,40 @@
     function render() {
       const app = document.getElementById('app');
       if (currentTab === 'home') {
-        const matches = state.jewelry.filter(j => j.intentions.includes(todayIntent));
+        const matchedStones = state.stones.filter(s => s.intentions.includes(todayIntent));
+        const matchedStoneNames = matchedStones.map(s => s.name.toLowerCase());
+        const matchedJewelry = state.jewelry
+          .filter(j =>
+            j.intentions.includes(todayIntent) ||
+            j.stones.some(st => matchedStoneNames.includes(st.toLowerCase()))
+          )
+          .sort((a, b) => (b.type === 'Bransoletka' ? 1 : 0) - (a.type === 'Bransoletka' ? 1 : 0));
         const moon = moonPhaseInfo();
+
         app.innerHTML = `
           <section class="card card-navy">
             <h2>Czego dzisiaj potrzebujesz?</h2>
-            <div class="chips">
-              ${INTENTIONS.map(i => `<button class="chip ${i === todayIntent ? 'active' : ''}" data-today-intent="${i}">${i}</button>`).join('')}
+            <label for="todayIntentSelect" class="muted" style="display:block;margin-bottom:6px;">Wybierz intencję (A–Z)</label>
+            <select id="todayIntentSelect">
+              ${INTENTIONS.map(i => `<option value="${escapeAttr(i)}" ${i === todayIntent ? 'selected' : ''}>${escapeHtml(i)}</option>`).join('')}
+            </select>
+
+            <div class="muted" style="margin-bottom:6px;">Dopasowany kamień (${matchedStones.length}):</div>
+            <div class="list" style="margin-bottom:12px;">
+              ${matchedStones.length ? matchedStones.map(s => `
+                <div class="item">
+                  <div>
+                    <strong>${escapeHtml(s.name)}</strong>
+                    <div class="muted">${escapeHtml(s.color)}</div>
+                  </div>
+                  <span class="badge">Kamień</span>
+                </div>
+              `).join('') : '<div class="muted">Brak kamienia przypisanego do tej intencji.</div>'}
             </div>
-            <div class="muted" style="margin-bottom:8px;">Dopasowana biżuteria (${matches.length}):</div>
+
+            <div class="muted" style="margin-bottom:6px;">Dopasowana bransoletka / biżuteria (${matchedJewelry.length}):</div>
             <div class="list">
-              ${matches.length ? matches.map(j => `
+              ${matchedJewelry.length ? matchedJewelry.map(j => `
                 <div class="item">
                   <div>
                     <strong>${escapeHtml(j.name)}</strong>
@@ -295,7 +324,7 @@
                   </div>
                   <span class="badge">${escapeHtml(j.type)}</span>
                 </div>
-              `).join('') : '<div class="muted">Brak dopasowanej sztuki — dodaj ją w zakładce Biżuteria.</div>'}
+              `).join('') : '<div class="muted">Brak dopasowanej bransoletki — dodaj ją w zakładce Biżuteria.</div>'}
             </div>
           </section>
           <section class="grid-2">
@@ -312,9 +341,10 @@
             </div>
           </section>
         `;
-        app.querySelectorAll('[data-today-intent]').forEach(btn => {
-          btn.onclick = () => { todayIntent = btn.dataset.todayIntent; render(); };
-        });
+        document.getElementById('todayIntentSelect').onchange = (e) => {
+          todayIntent = e.target.value;
+          render();
+        };
       } else if (currentTab === 'jewelry') {
         app.innerHTML = `
           <section class="card">
