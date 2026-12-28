@@ -1,0 +1,12 @@
+{
+  "name": "STONFY",
+  "short_name": "STONFY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1930",
+  "theme_color": "#0b1930",
+  "icons": [
+    { "src": "./logo.jpg", "sizes": "512x512", "type": "image/jpeg" }
+  ]
+}
