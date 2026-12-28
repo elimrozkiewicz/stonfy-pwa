@@ -170,11 +170,20 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'stonfy_data_v2';
-    const INTENTIONS = ['Spokój', 'Ochrona', 'Energia', 'Koncentracja', 'Miłość'];
+    const STORAGE_KEY = 'stonfy_data_v3';
+    const INTENTIONS = ['Spokój', 'Ochrona', 'Energia', 'Koncentracja', 'Miłość', 'Przebaczenie'];
 
     const DEFAULT_DATA = {
-      stones: [],
+      stones: [
+        {
+          id: 'rodonit',
+          name: 'Rodonit',
+          color: 'Różowy, malinowy z czarnymi żyłkami (tlenek manganu)',
+          intentions: ['Przebaczenie'],
+          care: 'Oczyszczać letnią wodą z delikatnym mydłem lub dymem z białej szałwii; ładować w świetle księżyca (unikać silnego słońca i chemikaliów).',
+          desc: 'Kamień równowagi emocjonalnej i miłości bezwarunkowej. Pomaga leczyć dawne rany, łagodzi stres i lęki oraz wspiera samoakceptację i cierpliwość w trudnych sytuacjach.'
+        }
+      ],
       jewelry: []
     };
 
@@ -189,7 +198,7 @@
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         return {
-          stones: Array.isArray(parsed.stones) ? parsed.stones : [],
+          stones: Array.isArray(parsed.stones) ? parsed.stones : structuredClone(DEFAULT_DATA.stones),
           jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : []
         };
       } catch {
@@ -360,7 +369,7 @@
         </select>
         <label>Kamienie (po przecinku)</label>
         <input id="jStones" value="${escapeAttr((item?.stones || []).join(', '))}" />
-        <label>Intencje (po przecinku: Spokój, Ochrona, Energia, Koncentracja, Miłość)</label>
+        <label>Intencje (po przecinku: Spokój, Ochrona, Energia, Koncentracja, Miłość, Przebaczenie)</label>
         <input id="jIntentions" value="${escapeAttr((item?.intentions || []).join(', '))}" />
         <label>Notatka</label>
         <textarea id="jNote" rows="2">${escapeHtml(item?.note || '')}</textarea>
@@ -419,11 +428,11 @@
     document.getElementById('settingsBtn').onclick = () => {
       openModal(`
         <h3>Ustawienia i kopia zapasowa</h3>
-        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium, wczytać go z powrotem albo wyczyścić wszystko.</p>
+        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium, wczytać go z powrotem albo przywrócić domyślną bazę.</p>
         <div class="row" style="margin-bottom:12px;">
           <button class="btn btn-gold" id="exportBtn">Eksportuj JSON</button>
           <label class="btn" style="margin:0;">Importuj JSON <input type="file" id="importInput" accept="application/json" hidden /></label>
-          <button class="btn btn-danger" id="clearAllBtn">Wyczyść dane</button>
+          <button class="btn btn-danger" id="clearAllBtn">Resetuj dane</button>
         </div>
         <button class="btn" onclick="closeModal()">Zamknij</button>
       `);
@@ -447,6 +456,7 @@
       document.getElementById('clearAllBtn').onclick = () => {
         state = structuredClone(DEFAULT_DATA);
         localStorage.removeItem('stonfy_data_v1');
+        localStorage.removeItem('stonfy_data_v2');
         saveState(); closeModal(); render();
       };
     };
