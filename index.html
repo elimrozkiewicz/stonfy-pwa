@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="STONFY" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
   <style>
     :root {
       --bg-ice: #e8f2fc;
@@ -119,10 +121,7 @@
   <header class="topbar">
     <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
     <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <circle cx="16" cy="16" r="13.5" stroke="#d4af5a" stroke-width="1.8"/>
-        <path d="M20 9.5A7.5 7.5 0 1 0 22.5 22 6.5 6.5 0 1 1 20 9.5Z" fill="#d4af5a"/>
-      </svg>
+      <img src="./logo.jpg" alt="STONFY" style="height:34px;width:34px;border-radius:10px;object-fit:cover;border:1px solid rgba(212,175,90,0.6);" />
       <span>STONFY</span>
     </div>
     <button class="icon-btn" id="settingsBtn" aria-label="Ustawienia">⚙</button>
@@ -443,6 +442,10 @@
     document.getElementById('drawerBackdrop').onclick = (e) => { if (e.target.id === 'drawerBackdrop') e.currentTarget.classList.remove('open'); };
     document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => setTab(el.dataset.tab));
     document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
 
     render();
   </script>
