@@ -175,6 +175,8 @@
 
   <script>
     const STORAGE_KEY = 'stonfy_data_v4';
+    const DB_NAME = 'stonfy_db_v1';
+    const DB_STORE = 'catalog';
     const collator = new Intl.Collator('pl', { sensitivity: 'base' });
     const INTENTIONS = [
       'Przebaczenie', 'Czułość', 'Obfitość', 'Uziemienie', 'Spokój', 'Intuicja',
@@ -223,29 +225,95 @@
       jewelry: []
     };
 
-    let state = loadState();
+    let state = loadLocalState();
+    let lastSavedAt = localStorage.getItem(STORAGE_KEY + '_saved_at') || '';
     let currentTab = 'home';
     let todayIntent = '';
     let situationQuery = '';
     let jewelryFilter = '';
     let stoneFilter = '';
 
-    function loadState() {
+    function sanitizeData(parsed) {
+      return {
+        stones: Array.isArray(parsed?.stones) ? parsed.stones : structuredClone(DEFAULT_DATA.stones),
+        jewelry: Array.isArray(parsed?.jewelry) ? parsed.jewelry : []
+      };
+    }
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
-        const parsed = JSON.parse(raw);
-        return {
-          stones: Array.isArray(parsed.stones) ? parsed.stones : structuredClone(DEFAULT_DATA.stones),
-          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : []
-        };
+        return sanitizeData(JSON.parse(raw));
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
     }
 
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDb(payload) {
+      try {
+        const db = await openDb();
+        if (!db) return;
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(payload, STORAGE_KEY);
+      } catch {}
+    }
+
+    async function loadFromDb() {
+      try {
+        const db = await openDb();
+        if (!db) return null;
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const nowIso = new Date().toISOString();
+      lastSavedAt = nowIso;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY + '_saved_at', nowIso);
+      } catch {}
+      saveToDb({ data: state, savedAt: nowIso });
+    }
+
+    async function hydrateFromBackupIfNeeded() {
+      const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+      const backup = await loadFromDb();
+      if (!hasLocal && backup?.data) {
+        state = sanitizeData(backup.data);
+        lastSavedAt = backup.savedAt || new Date().toISOString();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY + '_saved_at', lastSavedAt);
+        } catch {}
+        render();
+      } else if (hasLocal && backup?.data) {
+        saveToDb({ data: state, savedAt: lastSavedAt || new Date().toISOString() });
+      }
+      if (navigator.storage?.persist) {
+        try { await navigator.storage.persist(); } catch {}
+      }
     }
 
     function moonPhaseInfo(date = new Date()) {
@@ -570,9 +638,13 @@
     }
 
     document.getElementById('settingsBtn').onclick = () => {
+      const savedText = lastSavedAt
+        ? new Date(lastSavedAt).toLocaleString('pl-PL')
+        : 'jeszcze nie zapisano';
       openModal(`
         <h3>Ustawienia i kopia zapasowa</h3>
-        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium, wczytać go z powrotem albo przywrócić domyślną bazę.</p>
+        <p class="muted">Dane zapisują się podwójnie w tym telefonie (localStorage + kopia IndexedDB). Na iPhonie warto okresowo eksportować plik JSON do iCloud Drive.</p>
+        <p class="muted">Ostatni zapis: <strong>${escapeHtml(savedText)}</strong></p>
         <div class="row" style="margin-bottom:12px;">
           <button class="btn btn-gold" id="exportBtn">Eksportuj JSON</button>
           <label class="btn" style="margin:0;">Importuj JSON <input type="file" id="importInput" accept="application/json" hidden /></label>
@@ -591,10 +663,7 @@
         const file = e.target.files?.[0];
         if (!file) return;
         const parsed = JSON.parse(await file.text());
-        state = {
-          stones: Array.isArray(parsed.stones) ? parsed.stones : state.stones,
-          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : state.jewelry
-        };
+        state = sanitizeData(parsed);
         saveState(); closeModal(); render();
       };
       document.getElementById('clearAllBtn').onclick = () => {
@@ -626,6 +695,7 @@
     });
 
     render();
+    hydrateFromBackupIfNeeded();
   </script>
 </body>
 </html>
