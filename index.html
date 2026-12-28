@@ -70,6 +70,7 @@
     .chip.active { background: var(--gold); color: var(--navy); font-weight: 700; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .stat-big { font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+    .moon-icon { font-size: 40px; line-height: 1.1; margin: 4px 0; }
     .list { display: grid; gap: 10px; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -86,6 +87,7 @@
       background: var(--navy); color: var(--gold); border: 1px solid rgba(212,175,90,0.45);
     }
     .btn-gold { background: var(--gold); color: var(--navy); border: none; }
+    .btn-danger { background: #7f1d1d; color: #fff; border: none; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: #fff; font: inherit; margin-bottom: 10px;
@@ -109,9 +111,10 @@
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
     .tab {
-      background: transparent; border: none; color: rgba(255,255,255,0.72);
-      display: grid; justify-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 4px;
+      background: transparent; border: none; color: rgba(255,255,255,0.7);
+      display: grid; justify-items: center; gap: 4px; font-size: 11px; cursor: pointer; padding: 4px;
     }
+    .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab.active { color: var(--gold); font-weight: 700; }
     .modal {
       position: fixed; inset: 0; background: rgba(11,25,48,0.55); display: none;
@@ -148,27 +151,31 @@
   </div>
 
   <nav class="tabbar">
-    <button class="tab active" data-tab="home"><span>✦</span><span>Start</span></button>
-    <button class="tab" data-tab="jewelry"><span>◇</span><span>Biżuteria</span></button>
-    <button class="tab" data-tab="stones"><span>◈</span><span>Kamienie</span></button>
-    <button class="tab" data-tab="intentions"><span>☾</span><span>Intencje</span></button>
+    <button class="tab active" data-tab="home" aria-label="Start">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+      <span>Start</span>
+    </button>
+    <button class="tab" data-tab="jewelry" aria-label="Biżuteria">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20"/><path d="M10 3l-2 6 4 12 4-12-2-6"/></svg>
+      <span>Biżuteria</span>
+    </button>
+    <button class="tab" data-tab="stones" aria-label="Kamienie">
+      <svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+      <span>Kamienie</span>
+    </button>
+    <button class="tab" data-tab="intentions" aria-label="Intencje">
+      <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.4-9-8.8C1.4 8.2 3.6 4.5 7.4 4.5c2 0 3.6 1 4.6 2.5 1-1.5 2.6-2.5 4.6-2.5 3.8 0 6 3.7 4.4 7.2-2 4.4-9 8.8-9 8.8z"/></svg>
+      <span>Intencje</span>
+    </button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'stonfy_data_v1';
+    const STORAGE_KEY = 'stonfy_data_v2';
     const INTENTIONS = ['Spokój', 'Ochrona', 'Energia', 'Koncentracja', 'Miłość'];
 
     const DEFAULT_DATA = {
-      stones: [
-        { id: 'ametyst', name: 'Ametyst', color: 'Fiolet', intentions: ['Spokój', 'Koncentracja'], care: 'Unikaj długiego słońca; oczyszczaj dymem lub światłem księżyca.', desc: 'Kamień wyciszenia, jasnego umysłu i równowagi emocjonalnej.' },
-        { id: 'kwarc-rozowy', name: 'Kwarc różowy', color: 'Róż', intentions: ['Miłość', 'Spokój'], care: 'Łagodny — najlepiej oczyszczać na sucho lub przy nowiu/pełni.', desc: 'Symbol czułości, akceptacji i łagodzenia napięć.' },
-        { id: 'czarny-turmalin', name: 'Czarny turmalin', color: 'Czarny', intentions: ['Ochrona'], care: 'Można krótko opłukać lub oczyścić szałwią/dźwiękiem.', desc: 'Klasyczny kamień uziemienia i ochronnej tarczy.' },
-        { id: 'cytryn', name: 'Cytryn', color: 'Złoty/Żółty', intentions: ['Energia', 'Koncentracja'], care: 'Oczyszczaj delikatnie; nie wymaga długiego moczenia.', desc: 'Wspiera optymizm, sprawczość i świeżą energię.' }
-      ],
-      jewelry: [
-        { id: 'b1', name: 'Amulet Spokoju', type: 'Bransoletka', stones: ['Ametyst'], intentions: ['Spokój', 'Koncentracja'], size: '16,5 cm', note: 'Ulubiona na wieczór.' },
-        { id: 'b2', name: 'Tarcza Poranka', type: 'Bransoletka', stones: ['Czarny turmalin', 'Cytryn'], intentions: ['Ochrona', 'Energia'], size: '17 cm', note: 'Do pracy i podróży.' }
-      ]
+      stones: [],
+      jewelry: []
     };
 
     let state = loadState();
@@ -182,8 +189,8 @@
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         return {
-          stones: Array.isArray(parsed.stones) ? parsed.stones : structuredClone(DEFAULT_DATA.stones),
-          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : structuredClone(DEFAULT_DATA.jewelry)
+          stones: Array.isArray(parsed.stones) ? parsed.stones : [],
+          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : []
         };
       } catch {
         return structuredClone(DEFAULT_DATA);
@@ -200,14 +207,14 @@
       const days = (date.getTime() - knownNewMoon) / 86400000;
       const phase = ((days % synodic) + synodic) % synodic;
       const ratio = phase / synodic;
-      if (ratio < 0.0625 || ratio >= 0.9375) return { name: 'Nów', tip: 'Dobry moment na nowe intencje i zapisanie planów.' };
-      if (ratio < 0.1875) return { name: 'Rosnący sierp', tip: 'Czas na łagodne wzmacnianie intencji.' };
-      if (ratio < 0.3125) return { name: 'Pierwsza kwadra', tip: 'Wspiera decyzje i działanie.' };
-      if (ratio < 0.4375) return { name: 'Przybywający księżyc', tip: 'Dobry czas na ładowanie kamieni energii.' };
-      if (ratio < 0.5625) return { name: 'Pełnia', tip: 'Klasyczny moment na ładowanie w świetle księżyca.' };
-      if (ratio < 0.6875) return { name: 'Ubywający księżyc', tip: 'Sprzyja porządkowaniu i odpuszczaniu.' };
-      if (ratio < 0.8125) return { name: 'Ostatnia kwadra', tip: 'Czas na spokojne oczyszczanie kolekcji.' };
-      return { name: 'Malejący sierp', tip: 'Odpoczynek dla Ciebie i biżuterii.' };
+      if (ratio < 0.0625 || ratio >= 0.9375) return { icon: '🌑', name: 'Nów', tip: 'Dobry moment na nowe intencje i zapisanie planów.' };
+      if (ratio < 0.1875) return { icon: '🌒', name: 'Rosnący sierp', tip: 'Czas na łagodne wzmacnianie intencji.' };
+      if (ratio < 0.3125) return { icon: '🌓', name: 'Pierwsza kwadra', tip: 'Wspiera decyzje i działanie.' };
+      if (ratio < 0.4375) return { icon: '🌔', name: 'Przybywający księżyc', tip: 'Dobry czas na ładowanie kamieni energii.' };
+      if (ratio < 0.5625) return { icon: '🌕', name: 'Pełnia', tip: 'Klasyczny moment na ładowanie w świetle księżyca.' };
+      if (ratio < 0.6875) return { icon: '🌖', name: 'Ubywający księżyc', tip: 'Sprzyja porządkowaniu i odpuszczaniu.' };
+      if (ratio < 0.8125) return { icon: '🌗', name: 'Ostatnia kwadra', tip: 'Czas na spokojne oczyszczanie kolekcji.' };
+      return { icon: '🌘', name: 'Malejący sierp', tip: 'Odpoczynek dla Ciebie i biżuterii.' };
     }
 
     function setTab(tab) {
@@ -259,7 +266,8 @@
             </div>
             <div class="card">
               <div class="muted">Faza księżyca</div>
-              <div style="font-size:19px;font-weight:700;color:var(--navy);margin:4px 0;">${moon.name}</div>
+              <div class="moon-icon" aria-label="${moon.name}">${moon.icon}</div>
+              <div style="font-size:16px;font-weight:700;color:var(--navy);margin:2px 0;">${moon.name}</div>
               <div class="muted">${moon.tip}</div>
             </div>
           </section>
@@ -275,7 +283,7 @@
               <button class="btn btn-gold" id="addJewelryBtn">+ Dodaj</button>
             </div>
             <div class="list">
-              ${state.jewelry.map(j => `
+              ${state.jewelry.length ? state.jewelry.map(j => `
                 <div class="item">
                   <div>
                     <strong>${escapeHtml(j.name)}</strong> <span class="badge">${escapeHtml(j.type)}</span>
@@ -284,7 +292,7 @@
                   </div>
                   <button class="btn" data-edit-jewelry="${j.id}">Edytuj</button>
                 </div>
-              `).join('')}
+              `).join('') : '<div class="muted">Twoja kolekcja jest pusta. Kliknij „+ Dodaj”, aby dodać pierwszą sztukę.</div>'}
             </div>
           </section>
         `;
@@ -303,7 +311,7 @@
             </div>
             <input id="stoneSearch" placeholder="Szukaj kamienia lub koloru..." value="${escapeAttr(stoneFilter)}" />
             <div class="list">
-              ${list.map(s => `
+              ${list.length ? list.map(s => `
                 <div class="item" style="align-items:flex-start;">
                   <div>
                     <strong>${escapeHtml(s.name)}</strong> <span class="badge">${escapeHtml(s.color)}</span>
@@ -311,7 +319,7 @@
                     <div class="muted" style="margin-top:4px;">Pielęgnacja: ${escapeHtml(s.care)}</div>
                   </div>
                 </div>
-              `).join('')}
+              `).join('') : '<div class="muted">Brak kamieni w encyklopedii. Kliknij „+ Kamień”, aby dodać pierwszy opis.</div>'}
             </div>
           </section>
         `;
@@ -411,10 +419,11 @@
     document.getElementById('settingsBtn').onclick = () => {
       openModal(`
         <h3>Ustawienia i kopia zapasowa</h3>
-        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium lub wczytać go z powrotem.</p>
+        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium, wczytać go z powrotem albo wyczyścić wszystko.</p>
         <div class="row" style="margin-bottom:12px;">
           <button class="btn btn-gold" id="exportBtn">Eksportuj JSON</button>
           <label class="btn" style="margin:0;">Importuj JSON <input type="file" id="importInput" accept="application/json" hidden /></label>
+          <button class="btn btn-danger" id="clearAllBtn">Wyczyść dane</button>
         </div>
         <button class="btn" onclick="closeModal()">Zamknij</button>
       `);
@@ -433,6 +442,11 @@
           stones: Array.isArray(parsed.stones) ? parsed.stones : state.stones,
           jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : state.jewelry
         };
+        saveState(); closeModal(); render();
+      };
+      document.getElementById('clearAllBtn').onclick = () => {
+        state = structuredClone(DEFAULT_DATA);
+        localStorage.removeItem('stonfy_data_v1');
         saveState(); closeModal(); render();
       };
     };
