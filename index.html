@@ -610,6 +610,13 @@
       navigator.serviceWorker.register('./sw.js');
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentTab === 'home') render();
+    });
+    window.addEventListener('focus', () => {
+      if (currentTab === 'home') render();
+    });
+
     render();
   </script>
 </body>
