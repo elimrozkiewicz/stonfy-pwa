@@ -73,11 +73,11 @@
     .moon-icon { font-size: 40px; line-height: 1.1; margin: 4px 0; }
     .list { display: grid; gap: 10px; }
     .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
       padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.75);
       border: 1px solid var(--border);
     }
-    .card-navy .item { background: rgba(255,255,255,0.08); border-color: rgba(212,175,90,0.28); }
+    .card-navy .item { background: rgba(255,255,255,0.08); border-color: rgba(212,175,90,0.28); align-items: center; }
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: 12px; background: var(--gold-soft); color: var(--navy); font-weight: 600;
@@ -93,10 +93,11 @@
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: #fff; font: inherit; margin-bottom: 10px;
     }
-    .card-navy select {
+    .card-navy select, .card-navy input {
       background: var(--navy-2); color: #fff; border-color: rgba(212, 175, 90, 0.65);
       margin-bottom: 12px;
     }
+    .card-navy input::placeholder { color: rgba(246, 249, 255, 0.55); }
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(11,25,48,0.45); display: none; z-index: 40;
     }
@@ -128,6 +129,8 @@
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 480px; max-height: 88dvh; overflow: auto; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .field-line { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .field-line strong { color: var(--text); }
   </style>
 </head>
 <body>
@@ -227,6 +230,8 @@
     let state = loadState();
     let currentTab = 'home';
     let todayIntent = INTENTIONS[0];
+    let situationQuery = '';
+    let jewelryFilter = '';
     let stoneFilter = '';
 
     function loadState() {
@@ -284,25 +289,22 @@
       const app = document.getElementById('app');
       if (currentTab === 'home') {
         const matchedStones = state.stones.filter(s => s.intentions.includes(todayIntent));
-        const matchedStoneNames = matchedStones.map(s => s.name.toLowerCase());
+        const sq = situationQuery.trim().toLowerCase();
         const matchedJewelry = state.jewelry
-          .filter(j =>
-            j.intentions.includes(todayIntent) ||
-            j.stones.some(st => matchedStoneNames.includes(st.toLowerCase()))
-          )
+          .filter(j => !sq || (j.whenToWear || '').toLowerCase().includes(sq))
           .sort((a, b) => (b.type === 'Bransoletka' ? 1 : 0) - (a.type === 'Bransoletka' ? 1 : 0));
         const moon = moonPhaseInfo();
 
         app.innerHTML = `
           <section class="card card-navy">
             <h2>Czego dzisiaj potrzebujesz?</h2>
-            <label for="todayIntentSelect" class="muted" style="display:block;margin-bottom:6px;">Wybierz intencję (A–Z)</label>
+            <label for="todayIntentSelect" class="muted" style="display:block;margin-bottom:6px;">Intencja dla kamienia (A–Z)</label>
             <select id="todayIntentSelect">
               ${INTENTIONS.map(i => `<option value="${escapeAttr(i)}" ${i === todayIntent ? 'selected' : ''}>${escapeHtml(i)}</option>`).join('')}
             </select>
 
             <div class="muted" style="margin-bottom:6px;">Dopasowany kamień (${matchedStones.length}):</div>
-            <div class="list" style="margin-bottom:12px;">
+            <div class="list" style="margin-bottom:14px;">
               ${matchedStones.length ? matchedStones.map(s => `
                 <div class="item">
                   <div>
@@ -314,17 +316,21 @@
               `).join('') : '<div class="muted">Brak kamienia przypisanego do tej intencji.</div>'}
             </div>
 
-            <div class="muted" style="margin-bottom:6px;">Dopasowana bransoletka / biżuteria (${matchedJewelry.length}):</div>
+            <label for="situationSearch" class="muted" style="display:block;margin-bottom:6px;">Jaka sytuacja Cię czeka? (szukaj po „Kiedy najlepiej założyć”)</label>
+            <input id="situationSearch" placeholder="np. rozmowa, praca, podróż, sen..." value="${escapeAttr(situationQuery)}" />
+
+            <div class="muted" style="margin-bottom:6px;">Dopasowana biżuteria (${matchedJewelry.length}):</div>
             <div class="list">
               ${matchedJewelry.length ? matchedJewelry.map(j => `
                 <div class="item">
                   <div>
-                    <strong>${escapeHtml(j.name)}</strong>
-                    <div class="muted">${escapeHtml(j.stones.join(', ') || 'Brak kamieni')}</div>
+                    <strong>${escapeHtml(j.name || j.type)}</strong>
+                    <div class="muted">${escapeHtml((j.whenToWear || 'Brak opisu sytuacji'))}</div>
+                    <div class="muted">${escapeHtml((j.stones || []).join(', ') || 'Brak kamieni')}</div>
                   </div>
                   <span class="badge">${escapeHtml(j.type)}</span>
                 </div>
-              `).join('') : '<div class="muted">Brak dopasowanej bransoletki — dodaj ją w zakładce Biżuteria.</div>'}
+              `).join('') : '<div class="muted">Brak biżuterii pasującej do tej sytuacji — dodaj ją w zakładce Biżuteria.</div>'}
             </div>
           </section>
           <section class="grid-2">
@@ -345,27 +351,41 @@
           todayIntent = e.target.value;
           render();
         };
+        document.getElementById('situationSearch').oninput = (e) => {
+          situationQuery = e.target.value;
+          render();
+        };
       } else if (currentTab === 'jewelry') {
+        const jq = jewelryFilter.trim().toLowerCase();
+        const jList = state.jewelry.filter(j =>
+          !jq || (j.whenToWear || '').toLowerCase().includes(jq)
+        );
         app.innerHTML = `
           <section class="card">
             <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <h2>Moja biżuteria</h2>
+              <h2>Moja biżuteria (${jList.length})</h2>
               <button class="btn btn-gold" id="addJewelryBtn">+ Dodaj</button>
             </div>
+            <input id="jewelrySearch" placeholder="Szukaj po „Kiedy najlepiej założyć” (sytuacja)..." value="${escapeAttr(jewelryFilter)}" />
             <div class="list">
-              ${state.jewelry.length ? state.jewelry.map(j => `
+              ${jList.length ? jList.map(j => `
                 <div class="item">
-                  <div>
-                    <strong>${escapeHtml(j.name)}</strong> <span class="badge">${escapeHtml(j.type)}</span>
-                    <div class="muted">Kamienie: ${escapeHtml(j.stones.join(', ') || '—')}</div>
-                    <div class="muted">Intencje: ${escapeHtml(j.intentions.join(', ') || '—')}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div>
+                      <strong>${escapeHtml(j.name || j.type)}</strong>
+                      <span class="badge">${escapeHtml(j.type)}</span>
+                    </div>
+                    <div class="field-line"><strong>Kamienie:</strong> ${escapeHtml((j.stones || []).join(', ') || '—')}</div>
+                    <div class="field-line"><strong>Do czego służy:</strong> ${escapeHtml(j.purpose || '—')}</div>
+                    <div class="field-line"><strong>Kiedy najlepiej założyć:</strong> ${escapeHtml(j.whenToWear || '—')}</div>
                   </div>
                   <button class="btn" data-edit-jewelry="${j.id}">Edytuj</button>
                 </div>
-              `).join('') : '<div class="muted">Twoja kolekcja jest pusta. Kliknij „+ Dodaj”, aby dodać pierwszą sztukę.</div>'}
+              `).join('') : `<div class="muted">${state.jewelry.length ? 'Brak biżuterii pasującej do wpisanej sytuacji.' : 'Twoja kolekcja jest pusta. Kliknij „+ Dodaj”, aby dodać pierwszą sztukę.'}</div>`}
             </div>
           </section>
         `;
+        document.getElementById('jewelrySearch').oninput = (e) => { jewelryFilter = e.target.value; render(); };
         document.getElementById('addJewelryBtn').onclick = () => editJewelryModal();
         app.querySelectorAll('[data-edit-jewelry]').forEach(btn => {
           btn.onclick = () => editJewelryModal(state.jewelry.find(x => x.id === btn.dataset.editJewelry));
@@ -382,7 +402,7 @@
             <input id="stoneSearch" placeholder="Szukaj kamienia, koloru lub intencji..." value="${escapeAttr(stoneFilter)}" />
             <div class="list">
               ${list.length ? list.map(s => `
-                <div class="item" style="align-items:flex-start;">
+                <div class="item">
                   <div>
                     <strong>${escapeHtml(s.name)}</strong> <span class="badge">${escapeHtml(s.intentions.join(', '))}</span>
                     <div class="muted" style="margin-top:4px;">Kolor: ${escapeHtml(s.color)}</div>
@@ -400,17 +420,13 @@
         app.innerHTML = `
           <section class="card">
             <h2>Intencje / Działanie</h2>
-            <p class="muted">Wybierz intencję, aby zobaczyć pasujące kamienie i Twoje sztuki biżuterii.</p>
+            <p class="muted">Wybierz intencję, aby zobaczyć pasujące kamienie z encyklopedii.</p>
             <div class="chips">
               ${INTENTIONS.map(i => `<button class="chip ${i === todayIntent ? 'active' : ''}" style="color:var(--navy);" data-intent-tab="${i}">${i}</button>`).join('')}
             </div>
             <h3 style="margin-top:14px;">Kamienie</h3>
-            <div class="list" style="margin-bottom:14px;">
-              ${state.stones.filter(s => s.intentions.includes(todayIntent)).map(s => `<div class="item"><strong>${escapeHtml(s.name)}</strong><span class="badge">${escapeHtml(s.color)}</span></div>`).join('') || '<div class="muted">Brak kamieni dla tej intencji.</div>'}
-            </div>
-            <h3>Twoja biżuteria</h3>
             <div class="list">
-              ${state.jewelry.filter(j => j.intentions.includes(todayIntent)).map(j => `<div class="item"><strong>${escapeHtml(j.name)}</strong><span class="badge">${escapeHtml(j.type)}</span></div>`).join('') || '<div class="muted">Brak biżuterii dla tej intencji.</div>'}
+              ${state.stones.filter(s => s.intentions.includes(todayIntent)).map(s => `<div class="item"><strong>${escapeHtml(s.name)}</strong><span class="badge">${escapeHtml(s.color)}</span></div>`).join('') || '<div class="muted">Brak kamieni dla tej intencji.</div>'}
             </div>
           </section>
         `;
@@ -423,18 +439,18 @@
     function editJewelryModal(item = null) {
       openModal(`
         <h3>${item ? 'Edytuj biżuterię' : 'Nowa biżuteria'}</h3>
-        <label>Nazwa</label>
-        <input id="jName" value="${escapeAttr(item?.name || '')}" />
-        <label>Rodzaj</label>
+        <label>Nazwa (opcjonalnie)</label>
+        <input id="jName" value="${escapeAttr(item?.name || '')}" placeholder="np. Amulet Spokoju" />
+        <label>Rodzaj biżuterii</label>
         <select id="jType">
-          ${['Bransoletka', 'Naszyjnik', 'Pierścionek', 'Zawieszka'].map(t => `<option ${item?.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+          ${['Bransoletka', 'Naszyjnik', 'Pierścionek', 'Kolczyki', 'Zawieszka'].map(t => `<option ${item?.type === t ? 'selected' : ''}>${t}</option>`).join('')}
         </select>
         <label>Kamienie (po przecinku)</label>
-        <input id="jStones" value="${escapeAttr((item?.stones || []).join(', '))}" />
-        <label>Intencje (po przecinku)</label>
-        <input id="jIntentions" value="${escapeAttr((item?.intentions || []).join(', '))}" />
-        <label>Notatka</label>
-        <textarea id="jNote" rows="2">${escapeHtml(item?.note || '')}</textarea>
+        <input id="jStones" value="${escapeAttr((item?.stones || []).join(', '))}" placeholder="np. Ametyst, Kwarc różowy" />
+        <label>Do czego służy</label>
+        <textarea id="jPurpose" rows="2" placeholder="np. Wycisza przed snem, chroni w pracy...">${escapeHtml(item?.purpose || '')}</textarea>
+        <label>Kiedy najlepiej założyć (opis sytuacji, która Cię czeka)</label>
+        <textarea id="jWhen" rows="2" placeholder="np. Ważna rozmowa, dzień w pracy, podróż, wieczór przed snem...">${escapeHtml(item?.whenToWear || '')}</textarea>
         <div class="row">
           <button class="btn btn-gold" id="saveJewelry">Zapisz</button>
           ${item ? '<button class="btn" id="deleteJewelry">Usuń</button>' : ''}
@@ -444,11 +460,11 @@
       document.getElementById('saveJewelry').onclick = () => {
         const entry = {
           id: item?.id || 'j_' + Date.now(),
-          name: document.getElementById('jName').value.trim() || 'Nowa sztuka',
+          name: document.getElementById('jName').value.trim(),
           type: document.getElementById('jType').value,
           stones: document.getElementById('jStones').value.split(',').map(s => s.trim()).filter(Boolean),
-          intentions: document.getElementById('jIntentions').value.split(',').map(s => s.trim()).filter(Boolean),
-          note: document.getElementById('jNote').value.trim()
+          purpose: document.getElementById('jPurpose').value.trim(),
+          whenToWear: document.getElementById('jWhen').value.trim()
         };
         if (item) state.jewelry = state.jewelry.map(x => x.id === item.id ? entry : x);
         else state.jewelry.unshift(entry);
