@@ -1,1 +1,450 @@
-<h1>STONFY działa</h1>
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>STONFY</title>
+  <meta name="theme-color" content="#0b1930" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="STONFY" />
+  <style>
+    :root {
+      --bg-ice: #e8f2fc;
+      --bg-ice-2: #d8e9fa;
+      --navy: #0b1930;
+      --navy-2: #142a4c;
+      --gold: #d4af5a;
+      --gold-soft: rgba(212, 175, 90, 0.22);
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #0b1930;
+      --muted: #4d6480;
+      --border: rgba(11, 25, 48, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-ice) 0%, var(--bg-ice-2) 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: rgba(232, 242, 252, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--gold-soft);
+      background: var(--navy); color: var(--gold);
+      font-size: 18px; cursor: pointer;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.12em; color: var(--navy); }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px;
+      box-shadow: 0 8px 24px rgba(11, 25, 48, 0.06);
+    }
+    .card-navy { background: linear-gradient(145deg, var(--navy) 0%, var(--navy-2) 100%); color: #f6f9ff; border: 1px solid rgba(212, 175, 90, 0.45); }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .card-navy .muted { color: rgba(246, 249, 255, 0.78); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip {
+      border: 1px solid var(--gold); background: transparent; color: #f6f9ff;
+      padding: 8px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: var(--navy); font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-big { font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+    .list { display: grid; gap: 10px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.75);
+      border: 1px solid var(--border);
+    }
+    .card-navy .item { background: rgba(255,255,255,0.08); border-color: rgba(212,175,90,0.28); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; background: var(--gold-soft); color: var(--navy); font-weight: 600;
+    }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; cursor: pointer;
+      background: var(--navy); color: var(--gold); border: 1px solid rgba(212,175,90,0.45);
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); border: none; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fff; font: inherit; margin-bottom: 10px;
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(11,25,48,0.45); display: none; z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 270px;
+      background: var(--navy); color: #fff; padding: 24px 16px; display: grid; gap: 8px; align-content: start;
+    }
+    .drawer button {
+      text-align: left; background: transparent; color: #fff; border: 1px solid rgba(212,175,90,0.25);
+      padding: 12px 14px; border-radius: 12px; font-size: 15px; cursor: pointer;
+    }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--navy); border-top: 1px solid rgba(212,175,90,0.35);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab {
+      background: transparent; border: none; color: rgba(255,255,255,0.72);
+      display: grid; justify-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 4px;
+    }
+    .tab.active { color: var(--gold); font-weight: 700; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(11,25,48,0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 480px; max-height: 88dvh; overflow: auto; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="13.5" stroke="#d4af5a" stroke-width="1.8"/>
+        <path d="M20 9.5A7.5 7.5 0 1 0 22.5 22 6.5 6.5 0 1 1 20 9.5Z" fill="#d4af5a"/>
+      </svg>
+      <span>STONFY</span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Ustawienia">⚙</button>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <nav class="drawer">
+      <div style="color:#d4af5a;font-weight:700;letter-spacing:.12em;margin-bottom:8px;">STONFY</div>
+      <button data-tab="home">Strona główna</button>
+      <button data-tab="jewelry">Moja biżuteria</button>
+      <button data-tab="stones">Encyklopedia kamieni</button>
+      <button data-tab="intentions">Intencje / Działanie</button>
+    </nav>
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <div class="modal" id="modal">
+    <div class="card modal-box" id="modalContent"></div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="home"><span>✦</span><span>Start</span></button>
+    <button class="tab" data-tab="jewelry"><span>◇</span><span>Biżuteria</span></button>
+    <button class="tab" data-tab="stones"><span>◈</span><span>Kamienie</span></button>
+    <button class="tab" data-tab="intentions"><span>☾</span><span>Intencje</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'stonfy_data_v1';
+    const INTENTIONS = ['Spokój', 'Ochrona', 'Energia', 'Koncentracja', 'Miłość'];
+
+    const DEFAULT_DATA = {
+      stones: [
+        { id: 'ametyst', name: 'Ametyst', color: 'Fiolet', intentions: ['Spokój', 'Koncentracja'], care: 'Unikaj długiego słońca; oczyszczaj dymem lub światłem księżyca.', desc: 'Kamień wyciszenia, jasnego umysłu i równowagi emocjonalnej.' },
+        { id: 'kwarc-rozowy', name: 'Kwarc różowy', color: 'Róż', intentions: ['Miłość', 'Spokój'], care: 'Łagodny — najlepiej oczyszczać na sucho lub przy nowiu/pełni.', desc: 'Symbol czułości, akceptacji i łagodzenia napięć.' },
+        { id: 'czarny-turmalin', name: 'Czarny turmalin', color: 'Czarny', intentions: ['Ochrona'], care: 'Można krótko opłukać lub oczyścić szałwią/dźwiękiem.', desc: 'Klasyczny kamień uziemienia i ochronnej tarczy.' },
+        { id: 'cytryn', name: 'Cytryn', color: 'Złoty/Żółty', intentions: ['Energia', 'Koncentracja'], care: 'Oczyszczaj delikatnie; nie wymaga długiego moczenia.', desc: 'Wspiera optymizm, sprawczość i świeżą energię.' }
+      ],
+      jewelry: [
+        { id: 'b1', name: 'Amulet Spokoju', type: 'Bransoletka', stones: ['Ametyst'], intentions: ['Spokój', 'Koncentracja'], size: '16,5 cm', note: 'Ulubiona na wieczór.' },
+        { id: 'b2', name: 'Tarcza Poranka', type: 'Bransoletka', stones: ['Czarny turmalin', 'Cytryn'], intentions: ['Ochrona', 'Energia'], size: '17 cm', note: 'Do pracy i podróży.' }
+      ]
+    };
+
+    let state = loadState();
+    let currentTab = 'home';
+    let todayIntent = INTENTIONS[0];
+    let stoneFilter = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          stones: Array.isArray(parsed.stones) ? parsed.stones : structuredClone(DEFAULT_DATA.stones),
+          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : structuredClone(DEFAULT_DATA.jewelry)
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function moonPhaseInfo(date = new Date()) {
+      const synodic = 29.53058867;
+      const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const days = (date.getTime() - knownNewMoon) / 86400000;
+      const phase = ((days % synodic) + synodic) % synodic;
+      const ratio = phase / synodic;
+      if (ratio < 0.0625 || ratio >= 0.9375) return { name: 'Nów', tip: 'Dobry moment na nowe intencje i zapisanie planów.' };
+      if (ratio < 0.1875) return { name: 'Rosnący sierp', tip: 'Czas na łagodne wzmacnianie intencji.' };
+      if (ratio < 0.3125) return { name: 'Pierwsza kwadra', tip: 'Wspiera decyzje i działanie.' };
+      if (ratio < 0.4375) return { name: 'Przybywający księżyc', tip: 'Dobry czas na ładowanie kamieni energii.' };
+      if (ratio < 0.5625) return { name: 'Pełnia', tip: 'Klasyczny moment na ładowanie w świetle księżyca.' };
+      if (ratio < 0.6875) return { name: 'Ubywający księżyc', tip: 'Sprzyja porządkowaniu i odpuszczaniu.' };
+      if (ratio < 0.8125) return { name: 'Ostatnia kwadra', tip: 'Czas na spokojne oczyszczanie kolekcji.' };
+      return { name: 'Malejący sierp', tip: 'Odpoczynek dla Ciebie i biżuterii.' };
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      render();
+    }
+
+    function openModal(html) {
+      const modal = document.getElementById('modal');
+      document.getElementById('modalContent').innerHTML = html;
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (currentTab === 'home') {
+        const matches = state.jewelry.filter(j => j.intentions.includes(todayIntent));
+        const moon = moonPhaseInfo();
+        app.innerHTML = `
+          <section class="card card-navy">
+            <h2>Czego dzisiaj potrzebujesz?</h2>
+            <div class="chips">
+              ${INTENTIONS.map(i => `<button class="chip ${i === todayIntent ? 'active' : ''}" data-today-intent="${i}">${i}</button>`).join('')}
+            </div>
+            <div class="muted" style="margin-bottom:8px;">Dopasowana biżuteria (${matches.length}):</div>
+            <div class="list">
+              ${matches.length ? matches.map(j => `
+                <div class="item">
+                  <div>
+                    <strong>${escapeHtml(j.name)}</strong>
+                    <div class="muted">${escapeHtml(j.stones.join(', ') || 'Brak kamieni')}</div>
+                  </div>
+                  <span class="badge">${escapeHtml(j.type)}</span>
+                </div>
+              `).join('') : '<div class="muted">Brak dopasowanej sztuki — dodaj ją w zakładce Biżuteria.</div>'}
+            </div>
+          </section>
+          <section class="grid-2">
+            <div class="card">
+              <div class="muted">Cała kolekcja</div>
+              <div class="stat-big">${state.jewelry.length}</div>
+              <div class="muted">sztuk biżuterii</div>
+            </div>
+            <div class="card">
+              <div class="muted">Faza księżyca</div>
+              <div style="font-size:19px;font-weight:700;color:var(--navy);margin:4px 0;">${moon.name}</div>
+              <div class="muted">${moon.tip}</div>
+            </div>
+          </section>
+        `;
+        app.querySelectorAll('[data-today-intent]').forEach(btn => {
+          btn.onclick = () => { todayIntent = btn.dataset.todayIntent; render(); };
+        });
+      } else if (currentTab === 'jewelry') {
+        app.innerHTML = `
+          <section class="card">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2>Moja biżuteria</h2>
+              <button class="btn btn-gold" id="addJewelryBtn">+ Dodaj</button>
+            </div>
+            <div class="list">
+              ${state.jewelry.map(j => `
+                <div class="item">
+                  <div>
+                    <strong>${escapeHtml(j.name)}</strong> <span class="badge">${escapeHtml(j.type)}</span>
+                    <div class="muted">Kamienie: ${escapeHtml(j.stones.join(', ') || '—')}</div>
+                    <div class="muted">Intencje: ${escapeHtml(j.intentions.join(', ') || '—')}</div>
+                  </div>
+                  <button class="btn" data-edit-jewelry="${j.id}">Edytuj</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+        document.getElementById('addJewelryBtn').onclick = () => editJewelryModal();
+        app.querySelectorAll('[data-edit-jewelry]').forEach(btn => {
+          btn.onclick = () => editJewelryModal(state.jewelry.find(x => x.id === btn.dataset.editJewelry));
+        });
+      } else if (currentTab === 'stones') {
+        const q = stoneFilter.trim().toLowerCase();
+        const list = state.stones.filter(s => !q || s.name.toLowerCase().includes(q) || s.color.toLowerCase().includes(q));
+        app.innerHTML = `
+          <section class="card">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2>Encyklopedia kamieni</h2>
+              <button class="btn btn-gold" id="addStoneBtn">+ Kamień</button>
+            </div>
+            <input id="stoneSearch" placeholder="Szukaj kamienia lub koloru..." value="${escapeAttr(stoneFilter)}" />
+            <div class="list">
+              ${list.map(s => `
+                <div class="item" style="align-items:flex-start;">
+                  <div>
+                    <strong>${escapeHtml(s.name)}</strong> <span class="badge">${escapeHtml(s.color)}</span>
+                    <div class="muted" style="margin-top:4px;">${escapeHtml(s.desc)}</div>
+                    <div class="muted" style="margin-top:4px;">Pielęgnacja: ${escapeHtml(s.care)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+        document.getElementById('stoneSearch').oninput = (e) => { stoneFilter = e.target.value; render(); };
+        document.getElementById('addStoneBtn').onclick = () => addStoneModal();
+      } else {
+        app.innerHTML = `
+          <section class="card">
+            <h2>Intencje / Działanie</h2>
+            <p class="muted">Wybierz intencję, aby zobaczyć pasujące kamienie i Twoje sztuki biżuterii.</p>
+            <div class="chips">
+              ${INTENTIONS.map(i => `<button class="chip ${i === todayIntent ? 'active' : ''}" style="color:var(--navy);" data-intent-tab="${i}">${i}</button>`).join('')}
+            </div>
+            <h3 style="margin-top:14px;">Kamienie</h3>
+            <div class="list" style="margin-bottom:14px;">
+              ${state.stones.filter(s => s.intentions.includes(todayIntent)).map(s => `<div class="item"><strong>${escapeHtml(s.name)}</strong><span class="badge">${escapeHtml(s.color)}</span></div>`).join('') || '<div class="muted">Brak kamieni dla tej intencji.</div>'}
+            </div>
+            <h3>Twoja biżuteria</h3>
+            <div class="list">
+              ${state.jewelry.filter(j => j.intentions.includes(todayIntent)).map(j => `<div class="item"><strong>${escapeHtml(j.name)}</strong><span class="badge">${escapeHtml(j.type)}</span></div>`).join('') || '<div class="muted">Brak biżuterii dla tej intencji.</div>'}
+            </div>
+          </section>
+        `;
+        app.querySelectorAll('[data-intent-tab]').forEach(btn => {
+          btn.onclick = () => { todayIntent = btn.dataset.intentTab; render(); };
+        });
+      }
+    }
+
+    function editJewelryModal(item = null) {
+      openModal(`
+        <h3>${item ? 'Edytuj biżuterię' : 'Nowa biżuteria'}</h3>
+        <label>Nazwa</label>
+        <input id="jName" value="${escapeAttr(item?.name || '')}" />
+        <label>Rodzaj</label>
+        <select id="jType">
+          ${['Bransoletka', 'Naszyjnik', 'Pierścionek', 'Zawieszka'].map(t => `<option ${item?.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+        <label>Kamienie (po przecinku)</label>
+        <input id="jStones" value="${escapeAttr((item?.stones || []).join(', '))}" />
+        <label>Intencje (po przecinku: Spokój, Ochrona, Energia, Koncentracja, Miłość)</label>
+        <input id="jIntentions" value="${escapeAttr((item?.intentions || []).join(', '))}" />
+        <label>Notatka</label>
+        <textarea id="jNote" rows="2">${escapeHtml(item?.note || '')}</textarea>
+        <div class="row">
+          <button class="btn btn-gold" id="saveJewelry">Zapisz</button>
+          ${item ? '<button class="btn" id="deleteJewelry">Usuń</button>' : ''}
+          <button class="btn" onclick="closeModal()">Anuluj</button>
+        </div>
+      `);
+      document.getElementById('saveJewelry').onclick = () => {
+        const entry = {
+          id: item?.id || 'j_' + Date.now(),
+          name: document.getElementById('jName').value.trim() || 'Nowa sztuka',
+          type: document.getElementById('jType').value,
+          stones: document.getElementById('jStones').value.split(',').map(s => s.trim()).filter(Boolean),
+          intentions: document.getElementById('jIntentions').value.split(',').map(s => s.trim()).filter(Boolean),
+          note: document.getElementById('jNote').value.trim()
+        };
+        if (item) state.jewelry = state.jewelry.map(x => x.id === item.id ? entry : x);
+        else state.jewelry.unshift(entry);
+        saveState(); closeModal(); render();
+      };
+      const del = document.getElementById('deleteJewelry');
+      if (del) del.onclick = () => {
+        state.jewelry = state.jewelry.filter(x => x.id !== item.id);
+        saveState(); closeModal(); render();
+      };
+    }
+
+    function addStoneModal() {
+      openModal(`
+        <h3>Nowy kamień</h3>
+        <label>Nazwa</label><input id="sName" />
+        <label>Kolor</label><input id="sColor" />
+        <label>Intencje (po przecinku)</label><input id="sIntentions" value="Spokój" />
+        <label>Pielęgnacja</label><input id="sCare" value="Światło księżyca lub dym." />
+        <label>Opis</label><textarea id="sDesc" rows="2"></textarea>
+        <div class="row">
+          <button class="btn btn-gold" id="saveStone">Dodaj</button>
+          <button class="btn" onclick="closeModal()">Anuluj</button>
+        </div>
+      `);
+      document.getElementById('saveStone').onclick = () => {
+        state.stones.unshift({
+          id: 's_' + Date.now(),
+          name: document.getElementById('sName').value.trim() || 'Kamień',
+          color: document.getElementById('sColor').value.trim() || 'Naturalny',
+          intentions: document.getElementById('sIntentions').value.split(',').map(s => s.trim()).filter(Boolean),
+          care: document.getElementById('sCare').value.trim(),
+          desc: document.getElementById('sDesc').value.trim()
+        });
+        saveState(); closeModal(); render();
+      };
+    }
+
+    document.getElementById('settingsBtn').onclick = () => {
+      openModal(`
+        <h3>Ustawienia i kopia zapasowa</h3>
+        <p class="muted">Dane zapisują się w tym telefonie. Możesz pobrać plik JSON do repozytorium lub wczytać go z powrotem.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-gold" id="exportBtn">Eksportuj JSON</button>
+          <label class="btn" style="margin:0;">Importuj JSON <input type="file" id="importInput" accept="application/json" hidden /></label>
+        </div>
+        <button class="btn" onclick="closeModal()">Zamknij</button>
+      `);
+      document.getElementById('exportBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'stonfy-catalog.json';
+        a.click();
+      };
+      document.getElementById('importInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const parsed = JSON.parse(await file.text());
+        state = {
+          stones: Array.isArray(parsed.stones) ? parsed.stones : state.stones,
+          jewelry: Array.isArray(parsed.jewelry) ? parsed.jewelry : state.jewelry
+        };
+        saveState(); closeModal(); render();
+      };
+    };
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(v) { return escapeHtml(v); }
+
+    document.getElementById('menuBtn').onclick = () => document.getElementById('drawerBackdrop').classList.add('open');
+    document.getElementById('drawerBackdrop').onclick = (e) => { if (e.target.id === 'drawerBackdrop') e.currentTarget.classList.remove('open'); };
+    document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => setTab(el.dataset.tab));
+    document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+
+    render();
+  </script>
+</body>
+</html>
