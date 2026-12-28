@@ -113,7 +113,7 @@
     }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr);
       background: var(--navy); border-top: 1px solid rgba(212,175,90,0.35);
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
@@ -149,7 +149,6 @@
       <button data-tab="home">Strona główna</button>
       <button data-tab="jewelry">Moja biżuteria</button>
       <button data-tab="stones">Encyklopedia kamieni</button>
-      <button data-tab="intentions">Intencje / Działanie</button>
     </nav>
   </div>
 
@@ -171,10 +170,6 @@
     <button class="tab" data-tab="stones" aria-label="Kamienie">
       <svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
       <span>Kamienie</span>
-    </button>
-    <button class="tab" data-tab="intentions" aria-label="Intencje">
-      <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.4-9-8.8C1.4 8.2 3.6 4.5 7.4 4.5c2 0 3.6 1 4.6 2.5 1-1.5 2.6-2.5 4.6-2.5 3.8 0 6 3.7 4.4 7.2-2 4.4-9 8.8-9 8.8z"/></svg>
-      <span>Intencje</span>
     </button>
   </nav>
 
@@ -454,23 +449,6 @@
         };
         document.getElementById('addStoneBtn').onclick = () => editStoneModal();
         renderStonesList();
-      } else {
-        app.innerHTML = `
-          <section class="card">
-            <h2>Intencje / Działanie</h2>
-            <p class="muted">Wybierz intencję, aby zobaczyć pasujące kamienie z encyklopedii.</p>
-            <div class="chips">
-              ${INTENTIONS.map(i => `<button class="chip ${i === todayIntent ? 'active' : ''}" style="color:var(--navy);" data-intent-tab="${i}">${i}</button>`).join('')}
-            </div>
-            <h3 style="margin-top:14px;">Kamienie</h3>
-            <div class="list">
-              ${state.stones.filter(s => (s.intentions || []).includes(todayIntent)).map(s => `<div class="item"><strong>${escapeHtml(s.name)}</strong><span class="badge">${escapeHtml(s.color)}</span></div>`).join('') || '<div class="muted">Brak kamieni dla tej intencji.</div>'}
-            </div>
-          </section>
-        `;
-        app.querySelectorAll('[data-intent-tab]').forEach(btn => {
-          btn.onclick = () => { todayIntent = btn.dataset.intentTab; render(); };
-        });
       }
     }
 
